@@ -1,5 +1,7 @@
 # IC-705 项目接续记录
 
+**2026-12-20 · FT8/FT4 PSKReporter development checkpoint (not release-ready).** Based on public v1.10.0 / J140 and E140; new independent IPFIX core and optional decoder hooks, inspired by SQ6EMM's documented `@SPOT` architecture (loader reporter source not public). See [design, tests, and remaining platform work](FT_PSKREPORTER.md). Host tests: 12, including local UDP loopback; opt-in and default decoder syntax checks passed. No public spots or firmware artifact. Next acceptance: verify regional UDP ABI, slot UTC/date and actual dial capture, persistent consent, independent worker/socket and memory bounds; then integrated E/J image replay and real radio test. The macro stays disabled; no release registration until integration passes.
+
 **2026-12-10 · v1.9.1 · J140 / E140 正式修复已上线，固件和地图转换恢复。** [发布提交 fd0165b](https://github.com/BI1BIF/IC-705-Firmware/commit/fd0165b09a1dad89f2d458146d0453766d29c7c5)。修复 APRS FUNCTION／BCN、地图返回与图形资源释放，调整箭头和缺图罗盘，并修复网页高密度地图转换。APRS 地图和 iGate 为试验功能 / APRS maps and iGate are experimental features。两区最终 A/B、旧槽冷启动更新入口、字库／FT／键盘／数字信息、120 次资源及 20 次 UI 循环通过；公网原厂 DAT 实际生成的安装 ZIP 中 DAT 与四 BIN 均逐字节匹配。广东公网实转约 61 秒，ZIP CRC／地图格式通过，双语与主页演示／赞赏回归通过。保留实卡、LCD、长时运行及现场偶发冻结的真机确认范围。 [正式页](https://bi1bif.github.io/IC-705-Firmware/) · [Release](https://github.com/BI1BIF/IC-705-Firmware/releases/tag/v1.9.1) · [两区摘要与边界](RELEASE_V1_9_1.md)。
 
 

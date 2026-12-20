@@ -2,6 +2,9 @@
 #include "live_rx.h"
 #include "device_memory.h"
 #include <stdatomic.h>
+#if defined(FTX_DEVICE) && defined(FTX_PSKREPORTER)
+#include "pskreporter_hooks.h"
+#endif
 
 void rx_begin(int ft4);
 void rx_push(const int16_t *samples, int length);
@@ -97,7 +100,12 @@ int live_poll(void)
         expected = first + BLOCK_SAMPLES;
         int result = -1;
         for (unsigned j = 0; j < BLOCK_SAMPLES;) {
-            if (!phase) { rx_begin(mode); aligned = 1; }
+            if (!phase) {
+                rx_begin(mode); aligned = 1;
+#if defined(FTX_DEVICE) && defined(FTX_PSKREPORTER)
+                rx_pskr_begin(mode,slot_id,first+j);
+#endif
+            }
             unsigned count = slot_length - phase;
             if (count > BLOCK_SAMPLES - j) count = BLOCK_SAMPLES - j;
             if (aligned) rx_push(pcm + j, count);

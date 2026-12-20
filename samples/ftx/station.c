@@ -21,6 +21,16 @@ static int capture_bank, next_offset, heap_count;
 static ftx_waterfall_t decoding;
 unsigned rx_late_slots, rx_short_searches, rx_first_delay, ftx_cq_retry;
 static unsigned retry_count;
+#ifdef FTX_PSKREPORTER
+#include "pskreporter_hooks.h"
+static struct pskr_slot capture_spot, decode_spot;
+void rx_pskr_begin(unsigned ft4, unsigned slot_id, uint32_t first_sample)
+{
+    capture_spot=(struct pskr_slot){0};
+    if (!pskr_platform_snapshot(&capture_spot,ft4,slot_id,first_sample) ||
+        capture_spot.mode!=ft4) capture_spot.valid=0;
+}
+#endif
 
 /* A plain type-1 FT8 CQ carries a known first call (28-bit token 2),
    no suffix on that call, and i3=1. The remaining 142 bits must
@@ -228,6 +238,9 @@ static int decode_one(const ftx_waterfall_t *wf, const ftx_candidate_t *c, int u
 void rx_cancel_decode(void)
 {
     candidate_count = rx_late_slots = rx_short_searches = 0;
+#ifdef FTX_PSKREPORTER
+    capture_spot.valid=decode_spot.valid=0;
+#endif
     if (ftx_memory) monitor.wf.mag = ftx_memory->spectrum;
 }
 
@@ -237,6 +250,10 @@ void rx_queue_decode(unsigned slot, uint32_t end_sample)
     decode_boundary=end_sample;
     search_ready(1);
     decode_slot = slot;
+#ifdef FTX_PSKREPORTER
+    decode_spot=capture_spot;
+    capture_spot.valid=0;
+#endif
     ftx_cq_retry=0;
     retry_count=monitor.wf.protocol==FTX_PROTOCOL_FT8 ? (heap_count<8?heap_count:8) : 0;
     candidate_count = heap_count + retry_count;
@@ -259,6 +276,10 @@ void rx_decode_work(unsigned budget)
         if (i>=retry_count) i-=retry_count;
         const ftx_candidate_t *c = &ftx_memory->candidates[capture_bank ^ 1][i];
         int added = decode_one(&decoding, c, decoded_count);
+#ifdef FTX_PSKREPORTER
+        if (added && decode_spot.valid && !rows[decoded_count].assisted)
+            pskr_platform_row(&decode_spot,&rows[decoded_count]);
+#endif
         if(added && !decoded_count) rx_first_delay=(ftx_sample_count()-decode_boundary)/800;
         decoded_count += added;
         if (candidate_index == candidate_count || decoded_count == MAX_ROWS)
